@@ -12,13 +12,13 @@
                 <div class="row justify-content-center">
                     <div class="col-md-5 mb-3">
                         <a href="/stu/login" class="btn btn-light btn-lg w-100">
-                            <i class="fas fa-graduation-cap me-2"></i>
+                            <i data-lucide="graduation-cap" class="me-2"></i>
                             Student Portal
                         </a>
                     </div>
                     <div class="col-md-5 mb-3">
                         <a href="/sta/login" class="btn btn-outline-light btn-lg w-100">
-                            <i class="fas fa-chalkboard-teacher me-2"></i>
+                            <i data-lucide="users" class="me-2"></i>
                             Staff Portal
                         </a>
                     </div>
@@ -36,7 +36,7 @@
             <div class="card mb-5">
                 <div class="card-header bg-primary text-white">
                     <h4 class="mb-0">
-                        <i class="fas fa-bullhorn me-2"></i>
+                        <i data-lucide="megaphone" class="me-2"></i>
                         Noticeboard
                     </h4>
                 </div>
@@ -55,7 +55,7 @@
             <div class="card mb-5">
                 <div class="card-header bg-secondary text-white">
                     <h4 class="mb-0">
-                        <i class="fas fa-calendar-alt me-2"></i>
+                        <i data-lucide="calendar" class="me-2"></i>
                         Academic Calendar
                     </h4>
                 </div>
@@ -83,7 +83,7 @@
             <div class="card mb-4">
                 <div class="card-header bg-warning text-dark">
                     <h5 class="mb-0">
-                        <i class="fas fa-certificate me-2"></i>
+                        <i data-lucide="shield-check" class="me-2"></i>
                         Verify Transcript
                     </h5>
                 </div>

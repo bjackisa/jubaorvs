@@ -47,9 +47,12 @@ class Klein {
     }
     
     private function matchRoute($pattern, $uri) {
-        $pattern = preg_replace('/:\w+/', '([^/]+)', $pattern);
-        $pattern = '#^' . str_replace('/', '\/', $pattern) . '$#';
-        return preg_match($pattern, $uri);
+        // Escape forward slashes first
+        $escaped_pattern = str_replace('/', '\/', $pattern);
+        // Replace parameter placeholders
+        $regex_pattern = preg_replace('/:\w+/', '([^\/]+)', $escaped_pattern);
+        $full_pattern = '#^' . $regex_pattern . '$#';
+        return preg_match($full_pattern, $uri);
     }
     
     private function extractParams($pattern, $uri) {
