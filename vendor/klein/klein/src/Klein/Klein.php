@@ -48,7 +48,7 @@ class Klein {
     
     private function matchRoute($pattern, $uri) {
         $pattern = preg_replace('/:\w+/', '([^/]+)', $pattern);
-        $pattern = '#^' . $pattern . '$#';
+        $pattern = '#^' . str_replace('/', '\/', $pattern) . '$#';
         return preg_match($pattern, $uri);
     }
     

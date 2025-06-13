@@ -3,38 +3,59 @@ function getAnnouncements() {
     return [
         [
             'id' => 1,
-            'title' => 'End of Semester Examinations Schedule',
-            'content' => 'The end of semester examinations for AY2024/2025 Semester 1 will commence on December 2nd, 2024. All students are required to check their examination timetables on the student portal.',
+            'title' => 'End of Semester Examinations Schedule Released',
+            'content' => 'The end of semester examinations for AY2024/2025 Semester 1 will commence on December 2nd, 2024, and conclude on December 16th, 2024. All students are required to check their personalized examination timetables on the student portal. Special accommodations for students with disabilities should be requested through the Student Affairs Office by November 25th, 2024. Examination venues will be posted 48 hours before each exam.',
             'posted_by' => 'Academic Registrar',
             'posted_time' => '2 days ago'
         ],
         [
             'id' => 2,
-            'title' => 'Registration Deadline Extension',
-            'content' => 'The registration deadline for Semester 2 has been extended to January 15th, 2025. Late registration fees will apply after this date.',
+            'title' => 'Academic Excellence Awards - Applications Open',
+            'content' => 'The Faculty of Information Technology is pleased to announce the opening of applications for the Dean\'s List and Academic Excellence Awards for AY2024/2025. Students with a GPA of 3.5 and above are eligible to apply. Applications must be submitted through the student portal by December 1st, 2024. Awards include merit certificates, cash prizes, and priority registration for the following semester.',
+            'posted_by' => 'Dean, Faculty of IT',
+            'posted_time' => '5 days ago'
+        ],
+        [
+            'id' => 3,
+            'title' => 'Semester 2 Registration Extended - Important Update',
+            'content' => 'Due to overwhelming response and technical improvements to our registration system, the registration deadline for Semester 2 AY2024/2025 has been extended to January 15th, 2025. Late registration fees of 50 SSP will apply after this date. Students are encouraged to complete their course selection and payment before the deadline to avoid additional charges.',
             'posted_by' => 'Registrar Office',
             'posted_time' => '1 week ago'
         ],
         [
-            'id' => 3,
-            'title' => 'Library Hours Update',
-            'content' => 'The university library will now operate 24/7 during examination periods. Please bring your student ID for access.',
-            'posted_by' => 'Library Services',
+            'id' => 4,
+            'title' => 'Research Symposium and Innovation Fair 2024',
+            'content' => 'The annual IT Faculty Research Symposium will take place on December 18-19, 2024, featuring student project presentations, faculty research showcases, and industry partnerships. All final-year students are required to present their capstone projects. Distinguished guests include representatives from leading tech companies in South Sudan and East Africa. Registration for attendance is now open.',
+            'posted_by' => 'Research Coordinator',
             'posted_time' => '1 week ago'
         ],
         [
-            'id' => 4,
-            'title' => 'IT Faculty Graduation Ceremony',
-            'content' => 'The Faculty of Information Technology graduation ceremony will be held on December 20th, 2024, at the Main Campus Auditorium.',
-            'posted_by' => 'Dean, Faculty of IT',
+            'id' => 5,
+            'title' => 'Library Services Enhancement - 24/7 Access During Exams',
+            'content' => 'To support student academic success during the examination period, the university library will operate 24/7 from November 25th through December 20th, 2024. Additional study spaces, computer labs, and printing services will be available. Students must present valid IDs for entry. Group study rooms can be reserved through the library portal.',
+            'posted_by' => 'Chief Librarian',
+            'posted_time' => '1 week ago'
+        ],
+        [
+            'id' => 6,
+            'title' => 'Industry Partnership Program Launch',
+            'content' => 'The Faculty of IT is launching a comprehensive industry partnership program with leading technology companies. This initiative includes internship opportunities, mentorship programs, guest lectures, and potential job placements for graduating students. Companies participating include MTN South Sudan, Zain, and various fintech startups. Information sessions will be held every Friday in November.',
+            'posted_by' => 'Career Services',
             'posted_time' => '2 weeks ago'
         ],
         [
-            'id' => 5,
-            'title' => 'Fee Payment Reminder',
-            'content' => 'All outstanding fees must be cleared before the end of semester examinations. Contact the finance office for payment arrangements.',
+            'id' => 7,
+            'title' => 'Student Fee Payment - Multiple Options Available',
+            'content' => 'The Finance Office reminds all students that semester fees must be cleared before examination entry. We now accept payments through mobile money (Zain Cash, MTN Mobile Money), bank transfers, and cash payments at the finance office. Payment plans are available for students facing financial difficulties. Contact the Student Financial Aid Office for assistance.',
             'posted_by' => 'Finance Office',
             'posted_time' => '3 weeks ago'
+        ],
+        [
+            'id' => 8,
+            'title' => 'IT Infrastructure Upgrade Completed',
+            'content' => 'The university has successfully completed the upgrade of its IT infrastructure, including faster internet connectivity, expanded Wi-Fi coverage across all campus buildings, and updated computer labs with modern equipment. Students can now access high-speed internet for research and online learning activities. The student portal has also been optimized for better performance.',
+            'posted_by' => 'IT Services',
+            'posted_time' => '1 month ago'
         ]
     ];
 }
@@ -87,28 +108,100 @@ function getTranscriptData($transcriptId) {
 
 function getStudentResults($regNumber) {
     return [
-        'AY2024' => [
+        'AY2021' => [
             '1' => [
                 'semester' => 'Semester 1',
                 'courses' => [
-                    'CSC301' => ['name' => 'Database Systems', 'grade' => 'A', 'points' => 4.0],
-                    'CSC302' => ['name' => 'Software Engineering', 'grade' => 'B+', 'points' => 3.5],
-                    'CSC303' => ['name' => 'Computer Networks', 'grade' => 'A-', 'points' => 3.7],
-                    'CSC304' => ['name' => 'Web Development', 'grade' => 'A', 'points' => 4.0],
-                    'GEN301' => ['name' => 'Research Methods', 'grade' => 'B+', 'points' => 3.5]
+                    'CSC101' => ['name' => 'Introduction to Computer Science', 'grade' => 'A', 'points' => 4.0],
+                    'CSC102' => ['name' => 'Programming Fundamentals', 'grade' => 'B+', 'points' => 3.5],
+                    'MTH101' => ['name' => 'Calculus I', 'grade' => 'A-', 'points' => 3.7],
+                    'ENG101' => ['name' => 'English Composition', 'grade' => 'B+', 'points' => 3.5],
+                    'PHY101' => ['name' => 'Physics I', 'grade' => 'B', 'points' => 3.0]
                 ],
-                'gpa' => 3.74
+                'gpa' => 3.54
             ],
             '2' => [
                 'semester' => 'Semester 2',
                 'courses' => [
-                    'CSC305' => ['name' => 'Mobile App Development', 'grade' => 'A', 'points' => 4.0],
-                    'CSC306' => ['name' => 'Data Structures', 'grade' => 'A-', 'points' => 3.7],
-                    'CSC307' => ['name' => 'System Analysis', 'grade' => 'B+', 'points' => 3.5],
-                    'CSC308' => ['name' => 'IT Project Management', 'grade' => 'A', 'points' => 4.0],
-                    'GEN302' => ['name' => 'Professional Ethics', 'grade' => 'A-', 'points' => 3.7]
+                    'CSC103' => ['name' => 'Data Structures', 'grade' => 'A-', 'points' => 3.7],
+                    'CSC104' => ['name' => 'Digital Logic Design', 'grade' => 'B+', 'points' => 3.5],
+                    'MTH102' => ['name' => 'Calculus II', 'grade' => 'B+', 'points' => 3.5],
+                    'STA101' => ['name' => 'Statistics', 'grade' => 'A', 'points' => 4.0],
+                    'PHY102' => ['name' => 'Physics II', 'grade' => 'B', 'points' => 3.0]
+                ],
+                'gpa' => 3.54
+            ]
+        ],
+        'AY2022' => [
+            '1' => [
+                'semester' => 'Semester 1',
+                'courses' => [
+                    'CSC201' => ['name' => 'Object-Oriented Programming', 'grade' => 'A', 'points' => 4.0],
+                    'CSC202' => ['name' => 'Computer Architecture', 'grade' => 'A-', 'points' => 3.7],
+                    'CSC203' => ['name' => 'Discrete Mathematics', 'grade' => 'B+', 'points' => 3.5],
+                    'MTH201' => ['name' => 'Linear Algebra', 'grade' => 'A-', 'points' => 3.7],
+                    'ENG201' => ['name' => 'Technical Writing', 'grade' => 'A', 'points' => 4.0]
                 ],
                 'gpa' => 3.78
+            ],
+            '2' => [
+                'semester' => 'Semester 2',
+                'courses' => [
+                    'CSC204' => ['name' => 'Algorithms and Complexity', 'grade' => 'A', 'points' => 4.0],
+                    'CSC205' => ['name' => 'Operating Systems', 'grade' => 'A-', 'points' => 3.7],
+                    'CSC206' => ['name' => 'Human-Computer Interaction', 'grade' => 'A', 'points' => 4.0],
+                    'MTH202' => ['name' => 'Probability Theory', 'grade' => 'B+', 'points' => 3.5],
+                    'GEN201' => ['name' => 'African History', 'grade' => 'A-', 'points' => 3.7]
+                ],
+                'gpa' => 3.78
+            ]
+        ],
+        'AY2023' => [
+            '1' => [
+                'semester' => 'Semester 1',
+                'courses' => [
+                    'CSC301' => ['name' => 'Database Systems', 'grade' => 'A', 'points' => 4.0],
+                    'CSC302' => ['name' => 'Software Engineering', 'grade' => 'A-', 'points' => 3.7],
+                    'CSC303' => ['name' => 'Computer Networks', 'grade' => 'A', 'points' => 4.0],
+                    'CSC304' => ['name' => 'Artificial Intelligence', 'grade' => 'B+', 'points' => 3.5],
+                    'GEN301' => ['name' => 'Research Methods', 'grade' => 'A', 'points' => 4.0]
+                ],
+                'gpa' => 3.84
+            ],
+            '2' => [
+                'semester' => 'Semester 2',
+                'courses' => [
+                    'CSC305' => ['name' => 'Machine Learning', 'grade' => 'A', 'points' => 4.0],
+                    'CSC306' => ['name' => 'Cybersecurity', 'grade' => 'A-', 'points' => 3.7],
+                    'CSC307' => ['name' => 'Cloud Computing', 'grade' => 'A', 'points' => 4.0],
+                    'CSC308' => ['name' => 'Mobile App Development', 'grade' => 'A', 'points' => 4.0],
+                    'GEN302' => ['name' => 'Business Ethics', 'grade' => 'A-', 'points' => 3.7]
+                ],
+                'gpa' => 3.88
+            ]
+        ],
+        'AY2024' => [
+            '1' => [
+                'semester' => 'Semester 1',
+                'courses' => [
+                    'CSC401' => ['name' => 'Advanced Database Systems', 'grade' => 'A', 'points' => 4.0],
+                    'CSC402' => ['name' => 'Software Architecture', 'grade' => 'A-', 'points' => 3.7],
+                    'CSC403' => ['name' => 'Network Security', 'grade' => 'A', 'points' => 4.0],
+                    'CSC404' => ['name' => 'Web Development Frameworks', 'grade' => 'A', 'points' => 4.0],
+                    'CSC490' => ['name' => 'Capstone Project I', 'grade' => 'A', 'points' => 4.0]
+                ],
+                'gpa' => 3.94
+            ],
+            '2' => [
+                'semester' => 'Semester 2',
+                'courses' => [
+                    'CSC405' => ['name' => 'Distributed Systems', 'grade' => 'A', 'points' => 4.0],
+                    'CSC406' => ['name' => 'Data Mining & Analytics', 'grade' => 'A-', 'points' => 3.7],
+                    'CSC407' => ['name' => 'Enterprise Systems', 'grade' => 'A', 'points' => 4.0],
+                    'CSC408' => ['name' => 'IT Project Management', 'grade' => 'A', 'points' => 4.0],
+                    'CSC491' => ['name' => 'Capstone Project II', 'grade' => 'A', 'points' => 4.0]
+                ],
+                'gpa' => 3.94
             ]
         ]
     ];
