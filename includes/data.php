@@ -1,4 +1,7 @@
 <?php
+
+require_once 'db.php'; // Include the database connection file
+
 function getAnnouncements() {
  global $conn; // Assuming $conn is your database connection
 
