@@ -134,9 +134,31 @@ $(document).ready(function() {
 
 function loadAnnouncements() {
     $.get('/api/announcements')
-        .done(function(announcements) {
+        .done(function(data) {
             const container = $('#announcements-container');
             container.empty();
+            
+            // Handle case where response may contain PHP warnings
+            let announcements = data;
+            if (typeof data === 'string') {
+                try {
+                    const jsonStart = data.indexOf('[');
+                    const jsonEnd = data.lastIndexOf(']') + 1;
+                    if (jsonStart !== -1 && jsonEnd > 0) {
+                        announcements = JSON.parse(data.substring(jsonStart, jsonEnd));
+                    } else {
+                        throw new Error('No valid JSON found');
+                    }
+                } catch (e) {
+                    container.html('<p class="text-danger">Error loading announcements. Please refresh the page.</p>');
+                    return;
+                }
+            }
+            
+            if (!Array.isArray(announcements)) {
+                container.html('<p class="text-muted">No announcements available.</p>');
+                return;
+            }
             
             announcements.forEach(function(announcement) {
                 const card = `

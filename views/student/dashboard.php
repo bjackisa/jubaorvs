@@ -13,37 +13,37 @@ $results = getStudentResults($userData['reg_number']);
                 <ul class="nav flex-column">
                     <li class="nav-item">
                         <a class="nav-link active" href="/stu/dashboard">
-                            <i class="fas fa-tachometer-alt me-2"></i>
+                            <i data-lucide="gauge" class="me-2"></i>
                             Dashboard
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/stu/profile">
-                            <i class="fas fa-user me-2"></i>
+                            <i data-lucide="user" class="me-2"></i>
                             Profile
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/stu/degree-audit">
-                            <i class="fas fa-clipboard-check me-2"></i>
+                            <i data-lucide="clipboard-check" class="me-2"></i>
                             Degree Audit
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/stu/transcript">
-                            <i class="fas fa-certificate me-2"></i>
+                            <i data-lucide="file-text" class="me-2"></i>
                             Transcript
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/stu/results">
-                            <i class="fas fa-chart-line me-2"></i>
+                            <i data-lucide="trending-up" class="me-2"></i>
                             Results
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/stu/calendar">
-                            <i class="fas fa-calendar me-2"></i>
+                            <i data-lucide="calendar" class="me-2"></i>
                             Calendar
                         </a>
                     </li>
@@ -61,7 +61,7 @@ $results = getStudentResults($userData['reg_number']);
                         <p class="text-muted mb-0"><?= htmlspecialchars($userData['program']) ?></p>
                     </div>
                     <button class="btn btn-outline-primary d-md-none" onclick="toggleSidebar()">
-                        <i class="fas fa-bars"></i>
+                        <i data-lucide="menu"></i>
                     </button>
                 </div>
                 
@@ -105,7 +105,7 @@ $results = getStudentResults($userData['reg_number']);
                 <div class="card mb-4">
                     <div class="card-header">
                         <h5 class="mb-0">
-                            <i class="fas fa-chart-line me-2"></i>
+                            <i data-lucide="trending-up" class="me-2"></i>
                             Recent Results
                         </h5>
                     </div>

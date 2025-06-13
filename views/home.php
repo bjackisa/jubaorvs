@@ -100,7 +100,7 @@
                             <img id="captcha-image" src="/captcha" alt="Captcha" class="mb-2">
                             <br>
                             <button type="button" class="btn btn-sm btn-outline-secondary" onclick="refreshCaptcha()">
-                                <i class="fas fa-refresh me-1"></i>
+                                <i data-lucide="refresh-cw" class="me-1"></i>
                                 Refresh
                             </button>
                         </div>
@@ -111,7 +111,7 @@
                         </div>
                         
                         <button type="submit" class="btn btn-warning w-100">
-                            <i class="fas fa-check me-2"></i>
+                            <i data-lucide="check" class="me-2"></i>
                             Verify Transcript
                         </button>
                     </form>
