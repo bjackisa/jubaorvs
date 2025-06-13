@@ -1,8 +1,18 @@
-<?php 
-$userData = getUserData();
-$results = getStudentResults($userData['reg_number']);
-?>
+<?php
+// Assuming student is logged in and session data is available
+session_start();
 
+// Include necessary data functions
+require_once '../../includes/data.php';
+
+// Get student user data from session or database based on session user ID
+// This part depends on how you manage user sessions after login
+$studentId = $_SESSION['user_id'] ?? null; // Assuming 'user_id' is stored in session after login
+$studentData = null;
+if ($studentId) {
+ $studentData = getStudentDataById($studentId); // Assuming you have a function to get student by ID
+}
+?>
 <div class="container-fluid">
     <div class="row">
         <!-- Sidebar -->
@@ -67,19 +77,34 @@ $results = getStudentResults($userData['reg_number']);
                 <!-- GPA Summary -->
                 <div class="row mb-4">
                     <div class="col-md-4 mb-3">
+                        <?php
+ $cumulativeGpa = $studentData['cumulative_gpa'] ?? 'N/A';
+ ?>
                         <div class="card bg-primary text-white text-center">
                             <div class="card-body">
-                                <h3><?= htmlspecialchars($userData['gpa']) ?></h3>
+                                <h3><?= htmlspecialchars($cumulativeGpa) ?></h3>
                                 <p class="mb-0">Cumulative GPA</p>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-4 mb-3">
+                        <?php
+ // To get current semester GPA, you would need to determine the current semester
+ // and fetch/calculate the GPA for that specific semester from getStudentResults
+ // For now, using a placeholder or calculating from fetched results
+ $currentSemesterGpa = 'N/A'; // Placeholder
+ ?>
                         <div class="card bg-success text-white text-center">
                             <div class="card-body">
-                                <h3>3.78</h3>
+                                <h3><?= htmlspecialchars($currentSemesterGpa) ?></h3>
                                 <p class="mb-0">Current Semester GPA</p>
                             </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card bg-info text-white text-center">
+                            <h3><?= htmlspecialchars($studentData['total_credits_earned'] ?? 'N/A') ?></h3>
+                            <p class="mb-0">Credits Completed</p>
                         </div>
                     </div>
                     <div class="col-md-4 mb-3">
@@ -90,10 +115,18 @@ $results = getStudentResults($userData['reg_number']);
                             </div>
                         </div>
                     </div>
+
                 </div>
                 
                 <!-- Results by Academic Year -->
-                <?php foreach ($results as $year => $semesters): ?>
+                <?php
+ // Fetch results for the student
+ $studentResults = [];
+ if ($studentData) {
+ $studentResults = getStudentResults($studentData['reg_number']);
+ }
+ ?>
+                <?php foreach ($studentResults as $year => $semesters): ?>
                     <div class="card mb-4">
                         <div class="card-header">
                             <h5 class="mb-0">
@@ -106,7 +139,7 @@ $results = getStudentResults($userData['reg_number']);
                                 <div class="mb-4">
                                     <div class="d-flex justify-content-between align-items-center mb-3">
                                         <h6 class="mb-0"><?= htmlspecialchars($semesterData['semester']) ?></h6>
-                                        <div>
+                                        <div class="d-flex align-items-center">
                                             <span class="badge bg-primary me-2">GPA: <?= $semesterData['gpa'] ?></span>
                                             <a href="/stu/results/<?= $year ?>/<?= $semesterNum ?>" class="btn btn-sm btn-outline-primary">
                                                 View Details
@@ -128,17 +161,17 @@ $results = getStudentResults($userData['reg_number']);
                                             </thead>
                                             <tbody>
                                                 <?php foreach ($semesterData['courses'] as $code => $course): ?>
-                                                    <tr>
-                                                        <td><?= htmlspecialchars($code) ?></td>
+                                                    <tr data-course-code="<?= htmlspecialchars($code) ?>" data-academic-year="<?= htmlspecialchars($year) ?>" data-semester-number="<?= htmlspecialchars($semesterNum) ?>">
+                                                        <td><strong><?= htmlspecialchars($code) ?></strong></td>
                                                         <td><?= htmlspecialchars($course['name']) ?></td>
                                                         <td>
                                                             <span class="grade-badge grade-<?= $course['grade'][0] ?>">
                                                                 <?= htmlspecialchars($course['grade']) ?>
                                                             </span>
                                                         </td>
-                                                        <td><?= $course['points'] ?></td>
+                                                        <td><?= htmlspecialchars($course['points']) ?></td>
                                                         <td>
-                                                            <?php 
+                                                            <?php
                                                             $currentDate = time();
                                                             $resultDate = strtotime('-1 week'); // Simulating result was posted 1 week ago
                                                             $disputeDeadline = $resultDate + (14 * 24 * 60 * 60); // 2 weeks after result

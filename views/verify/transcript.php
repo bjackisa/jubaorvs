@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../includes/data.php'; // Ensure data.php is included
 $transcriptId = $transcript_id ?? '';
 $transcriptData = null;
 $isValid = false;
@@ -90,34 +91,48 @@ if ($transcriptId) {
                             <div class="card-body">
                                 <div class="row">
                                     <div class="col-md-6">
-                                        <table class="table table-borderless">
+                                        <table class="table table-sm table-borderless">
                                             <tr>
                                                 <td><strong>Transcript ID:</strong></td>
-                                                <td><?= htmlspecialchars($transcriptData['transcript_id']) ?></td>
+                                                <td><?= htmlspecialchars($transcriptData['transcript_id'] ?? '') ?></td>
                                             </tr>
                                             <tr>
                                                 <td><strong>Student Name:</strong></td>
-                                                <td><?= htmlspecialchars($transcriptData['student_name']) ?></td>
+                                                <td><?= htmlspecialchars($transcriptData['student_name'] ?? '') ?></td>
                                             </tr>
                                             <tr>
                                                 <td><strong>Registration Number:</strong></td>
-                                                <td><?= htmlspecialchars($transcriptData['reg_number']) ?></td>
+                                                <td><?= htmlspecialchars($transcriptData['reg_number'] ?? '') ?></td>
                                             </tr>
                                             <tr>
                                                 <td><strong>Program:</strong></td>
-                                                <td><?= htmlspecialchars($transcriptData['program']) ?></td>
+                                                <td><?= htmlspecialchars($transcriptData['program_name'] ?? '') ?></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Date of Birth:</strong></td>
+                                                <td><?= htmlspecialchars($transcriptData['date_of_birth'] ?? '') ?></td>
                                             </tr>
                                         </table>
                                     </div>
                                     <div class="col-md-6">
-                                        <table class="table table-borderless">
+                                        <table class="table table-sm table-borderless">
                                             <tr>
                                                 <td><strong>Graduation Date:</strong></td>
-                                                <td><?= htmlspecialchars($transcriptData['graduation_date']) ?></td>
+                                                <td>
+                                                    <?php
+                                                    // Display expected_graduation or handle cases where it might be null
+                                                    echo htmlspecialchars($transcriptData['expected_graduation'] ?? 'N/A');
+                                                    ?>
+                                                </td>
                                             </tr>
                                             <tr>
                                                 <td><strong>Classification:</strong></td>
-                                                <td><?= htmlspecialchars($transcriptData['classification']) ?></td>
+                                                <td>
+                                                     <?php
+                                                     // Display classification code or a default value
+                                                     echo htmlspecialchars($transcriptData['classification_code'] ?? 'N/A');
+                                                     ?>
+                                                </td>
                                             </tr>
                                             <tr>
                                                 <td><strong>CGPA:</strong></td>
@@ -125,7 +140,82 @@ if ($transcriptId) {
                                             </tr>
                                             <tr>
                                                 <td><strong>Issue Date:</strong></td>
-                                                <td><?= htmlspecialchars($transcriptData['issued_date']) ?></td>
+                                                <td><?= htmlspecialchars($transcriptData['issued_date'] ?? '') ?></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Academic Standing:</strong></td>
+                                                <td><?= htmlspecialchars($transcriptData['academic_standing'] ?? '') ?></td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Transcript Courses (Example - you would loop through transcript_courses here) -->
+                                <h6 class="mt-4 mb-3">Academic Record</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-striped table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Academic Year</th>
+                                                <th>Semester</th>
+                                                <th>Course Code</th>
+                                                <th>Course Name</th>
+                                                <th>Credits</th>
+                                                <th>Grade</th>
+                                                <th>Grade Point</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <?php if (!empty($transcriptData['courses'])): ?>
+                                                <?php foreach ($transcriptData['courses'] as $year => $semesters): ?>
+                                                    <?php foreach ($semesters as $semester => $courses): ?>
+                                                        <?php foreach ($courses as $course): ?>
+                                                            <tr>
+                                                                <td><?= htmlspecialchars($year) ?></td>
+                                                                <td><?= htmlspecialchars($semester) ?></td>
+                                                                <td><?= htmlspecialchars($course['course_code']) ?></td>
+                                                                <td><?= htmlspecialchars($course['course_name']) ?></td>
+                                                                <td><?= htmlspecialchars($course['credits']) ?></td>
+                                                                <td><?= htmlspecialchars($course['grade_code']) ?></td>
+                                                                <td><?= htmlspecialchars($course['grade_point']) ?></td>
+                                                            </tr>
+                                                        <?php endforeach; ?>
+                                                    <?php endforeach; ?>
+                                                <?php endforeach; ?>
+                                            <?php else: ?>
+                                                <tr><td colspan="7" class="text-center">No course data available for this transcript.</td></tr>
+                                            <?php endif; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Summary (Example - you would calculate this based on courses) -->
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <table class="table table-sm table-borderless">
+                                             <tr>
+                                                <td><strong>Total Credits Attempted:</strong></td>
+                                                <td><?= htmlspecialchars($transcriptData['total_credits_attempt'] ?? 'N/A') ?></td>
+                                            </tr>
+                                             <tr>
+                                                <td><strong>Total Credits Earned:</strong></td>
+                                                <td><?= htmlspecialchars($transcriptData['total_credits_earned'] ?? 'N/A') ?></td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6">
+                                         <table class="table table-sm table-borderless">
+                                             <tr>
+                                                <td><strong>Cumulative GPA:</strong></td>
+                                                <td><?= htmlspecialchars(number_format($transcriptData['cumulative_gpa'] ?? 0, 2)) ?></td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Page Information (Optional, depending on transcript format) -->
+                                <div class="text-end text-muted mt-3">
+                                     Page <?= htmlspecialchars($transcriptData['page_number'] ?? 1) ?> of <?= htmlspecialchars($transcriptData['total_pages'] ?? 1) ?>
                                             </tr>
                                         </table>
                                     </div>

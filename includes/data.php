@@ -1,259 +1,312 @@
 <?php
 function getAnnouncements() {
-    return [
-        [
-            'id' => 1,
-            'title' => 'End of Semester Examinations Schedule Released',
-            'content' => 'The end of semester examinations for AY2024/2025 Semester 1 will commence on December 2nd, 2024, and conclude on December 16th, 2024. All students are required to check their personalized examination timetables on the student portal. Special accommodations for students with disabilities should be requested through the Student Affairs Office by November 25th, 2024. Examination venues will be posted 48 hours before each exam.',
-            'posted_by' => 'Academic Registrar',
-            'posted_time' => '2 days ago'
-        ],
-        [
-            'id' => 2,
-            'title' => 'Academic Excellence Awards - Applications Open',
-            'content' => 'The Faculty of Information Technology is pleased to announce the opening of applications for the Dean\'s List and Academic Excellence Awards for AY2024/2025. Students with a GPA of 3.5 and above are eligible to apply. Applications must be submitted through the student portal by December 1st, 2024. Awards include merit certificates, cash prizes, and priority registration for the following semester.',
-            'posted_by' => 'Dean, Faculty of IT',
-            'posted_time' => '5 days ago'
-        ],
-        [
-            'id' => 3,
-            'title' => 'Semester 2 Registration Extended - Important Update',
-            'content' => 'Due to overwhelming response and technical improvements to our registration system, the registration deadline for Semester 2 AY2024/2025 has been extended to January 15th, 2025. Late registration fees of 50 SSP will apply after this date. Students are encouraged to complete their course selection and payment before the deadline to avoid additional charges.',
-            'posted_by' => 'Registrar Office',
-            'posted_time' => '1 week ago'
-        ],
-        [
-            'id' => 4,
-            'title' => 'Research Symposium and Innovation Fair 2024',
-            'content' => 'The annual IT Faculty Research Symposium will take place on December 18-19, 2024, featuring student project presentations, faculty research showcases, and industry partnerships. All final-year students are required to present their capstone projects. Distinguished guests include representatives from leading tech companies in South Sudan and East Africa. Registration for attendance is now open.',
-            'posted_by' => 'Research Coordinator',
-            'posted_time' => '1 week ago'
-        ],
-        [
-            'id' => 5,
-            'title' => 'Library Services Enhancement - 24/7 Access During Exams',
-            'content' => 'To support student academic success during the examination period, the university library will operate 24/7 from November 25th through December 20th, 2024. Additional study spaces, computer labs, and printing services will be available. Students must present valid IDs for entry. Group study rooms can be reserved through the library portal.',
-            'posted_by' => 'Chief Librarian',
-            'posted_time' => '1 week ago'
-        ],
-        [
-            'id' => 6,
-            'title' => 'Industry Partnership Program Launch',
-            'content' => 'The Faculty of IT is launching a comprehensive industry partnership program with leading technology companies. This initiative includes internship opportunities, mentorship programs, guest lectures, and potential job placements for graduating students. Companies participating include MTN South Sudan, Zain, and various fintech startups. Information sessions will be held every Friday in November.',
-            'posted_by' => 'Career Services',
-            'posted_time' => '2 weeks ago'
-        ],
-        [
-            'id' => 7,
-            'title' => 'Student Fee Payment - Multiple Options Available',
-            'content' => 'The Finance Office reminds all students that semester fees must be cleared before examination entry. We now accept payments through mobile money (Zain Cash, MTN Mobile Money), bank transfers, and cash payments at the finance office. Payment plans are available for students facing financial difficulties. Contact the Student Financial Aid Office for assistance.',
-            'posted_by' => 'Finance Office',
-            'posted_time' => '3 weeks ago'
-        ],
-        [
-            'id' => 8,
-            'title' => 'IT Infrastructure Upgrade Completed',
-            'content' => 'The university has successfully completed the upgrade of its IT infrastructure, including faster internet connectivity, expanded Wi-Fi coverage across all campus buildings, and updated computer labs with modern equipment. Students can now access high-speed internet for research and online learning activities. The student portal has also been optimized for better performance.',
-            'posted_by' => 'IT Services',
-            'posted_time' => '1 month ago'
-        ]
-    ];
+ global $conn; // Assuming $conn is your database connection
+
+ $announcements = [];
+ // Query to fetch announcements and the name of the staff member who posted it
+ $sql = "SELECT a.announcement_id, a.title, a.content, s.name AS posted_by_name, a.posted_time
+ FROM announcements a
+ LEFT JOIN staff s ON a.posted_by = s.staff_id # Assuming posted_by in announcements is staff_id
+ ORDER BY a.posted_time DESC";
+
+ $result = $conn->query($sql);
+
+ if ($result && $result->num_rows > 0) {
+ while ($row = $result->fetch_assoc()) {
+ $announcements[] = [
+ 'id' => $row['announcement_id'],
+ 'title' => $row['title'],
+ 'content' => $row['content'],
+ 'posted_by' => $row['posted_by_name'] ?? 'System', // Use 'System' if posted_by is NULL
+ 'posted_time' => (new DateTime($row['posted_time']))->format('Y-m-d H:i:s') // Format as needed
+ ];
+ }
+ }
+
+ return $announcements;
 }
 
 function getStudentData($regNumber) {
-    return [
-        'reg_number' => $regNumber,
-        'name' => 'John Doe',
-        'email' => strtolower(str_replace('-', '', $regNumber)) . '@student.ju.edu.ss',
-        'program' => 'Bachelor of Science in Information Technology',
-        'year' => '3rd Year',
-        'semester' => 'Semester 1',
-        'gpa' => '3.75',
-        'status' => 'Active'
-    ];
+ global $conn; // Assuming $conn is your database connection
+
+    // Prepare and execute the query to find the student by registration number, joining with programs and classifications
+ $sql = "SELECT s.student_id, s.reg_number, s.name, s.email, p.program_name, c.description AS classification, s.status,
+            (SELECT ay.year_name FROM academic_years ay JOIN semesters sem ON ay.year_id = sem.year_id JOIN course_offerings co ON sem.semester_id = co.semester_id JOIN enrollments e ON co.offering_id = e.offering_id WHERE e.student_id = s.student_id ORDER BY ay.year_id DESC, sem.term_number DESC LIMIT 1) as current_academic_year,
+            (SELECT sem.term_number FROM academic_years ay JOIN semesters sem ON ay.year_id = sem.year_id JOIN course_offerings co ON sem.semester_id = co.semester_id JOIN enrollments e ON co.offering_id = e.offering_id WHERE e.student_id = s.student_id ORDER BY ay.year_id DESC, sem.term_number DESC LIMIT 1) as current_semester_number,
+            (SELECT AVG(t.cumulative_gpa) FROM transcripts t WHERE t.student_id = s.student_id) as average_gpa
+ FROM students s
+ JOIN programs p ON s.program_id = p.program_id
+            JOIN classifications c ON s.classification = c.class_code
+            WHERE s.reg_number = ?";
+ $stmt = $conn->prepare($sql);
+ $stmt->bind_param("s", $regNumber);
+ $stmt->execute();
+ $result = $stmt->get_result();
+ $studentData = $result->fetch_assoc();
+ $stmt->close();
+
+ return $studentData;
 }
 
 function getStaffData($staffId) {
-    $roles = ['lecturer' => 'Lecturer', 'ar' => 'Academic Registrar', 'vc' => 'Vice Chancellor'];
-    $role = array_key_exists(strtolower($staffId), $roles) ? $roles[strtolower($staffId)] : 'Lecturer';
+ global $conn; // Assuming $conn is your database connection
+
+ // Prepare and execute the query to find the staff member by staff key, joining with roles
+ $sql = "SELECT s.staff_id, s.staff_key, s.name, s.email, r.role_name AS role, s.department, s.status
+            FROM staff s
+            JOIN roles r ON s.role_id = r.role_id
+            WHERE s.staff_key = ?";
+ $stmt = $conn->prepare($sql);
+ $stmt->bind_param("s", $staffId);
+ $stmt->execute();
+ $result = $stmt->get_result();
+ if ($staffData = $result->fetch_assoc()) {
+ return $staffData;
+ } else {
+ return null; // Staff not found
+ }
+}
+
+function studentLogin($regNumber) {
+    global $conn; // Assuming $conn is your database connection
+
+    // Prepare and execute the query to find the student by registration number
+ $stmt = $conn->prepare("SELECT student_id, reg_number, name, email FROM students WHERE reg_number = ?");
+    $stmt->bind_param("s", $regNumber);
+    $stmt->execute();
+    $result = $stmt->get_result();
+
+    if ($student = $result->fetch_assoc()) {
+        $stmt->close();
+ return ['success' => true, 'message' => 'Student found. Proceed to OTP verification.', 'student_id' => $student['student_id']];
+    } else {
+        $stmt->close();
+ return ['success' => false, 'message' => 'Invalid registration number or student not found.'];
+    }
+}
+
+function staffLogin($staffId) {
+    global $conn; // Assuming $conn is your database connection
+
+ // Prepare and execute the query to find the staff member by staff key
+    $stmt = $conn->prepare("SELECT s.staff_id, s.staff_key, s.name, s.email, r.role_key FROM staff s JOIN roles r ON s.role_id = r.role_id WHERE s.staff_key = ?");
+ $stmt->bind_param("s", $staffId);
+ $stmt->execute();
+ $result = $stmt->get_result();
+
+    if ($staff = $result->fetch_assoc()) {
+        $stmt->close();
+ return ['success' => true, 'message' => 'Staff found. Proceed to OTP verification.', 'staff_id' => $staff['staff_id'], 'role' => $staff['role_key']];
+    } else {
+        $stmt->close();
+        return ['success' => false, 'message' => 'Invalid staff ID.'];
+    }
+}
+
+function verifyOTP($otp, $userType) {
+    global $conn; // Assuming $conn is your database connection
+
+    // Prepare and execute the query to find the OTP
+    $stmt = $conn->prepare("SELECT user_id, expires_at FROM otps WHERE otp_code = ? AND user_type = ?");
+    $stmt->bind_param("is", $otp, $userType);
+    $stmt->execute();
+    $result = $stmt->get_result();
+
+    if ($row = $result->fetch_assoc()) {
+        $stmt->close();
+        // Check if OTP has expired
+        if (new DateTime() < new DateTime($row['expires_at'])) {
+            // OTP is valid, delete it after verification
+            $stmt = $conn->prepare("DELETE FROM otps WHERE otp_code = ? AND user_type = ?");
+            $stmt->bind_param("is", $otp, $userType);
+            $stmt->execute();
+            $stmt->close();
+            return $row['user_id']; // Return user ID on successful verification
+        }
+    }
+    $stmt->close();
+    return false; // Return false if OTP is invalid or expired
+}
+
+function generateAndStoreOTP($userId, $userType) {
+    global $conn; // Assuming $conn is your database connection
     
-    return [
-        'staff_id' => $staffId,
-        'name' => 'Dr. Jane Smith',
-        'email' => strtolower($staffId) . '@ju.edu.ss',
-        'role' => $role,
-        'department' => 'Faculty of Information Technology',
-        'status' => 'Active'
-    ];
+    $otp = rand(100000, 999999); // Generate a 6-digit OTP
+    $expires_at = date('Y-m-d H:i:s', strtotime('+10 minutes')); // OTP valid for 10 minutes
+
+ // Delete any existing OTP for this user and type
+    $stmt = $conn->prepare("DELETE FROM otps WHERE user_id = ? AND user_type = ?");
+    $stmt->bind_param("is", $userId, $userType);
+    $stmt->execute();
+    $stmt->close();
+    
+    // Store the new OTP
+    $stmt = $conn->prepare("INSERT INTO otps (user_id, user_type, otp_code, created_at, expires_at) VALUES (?, ?, ?, NOW(), ?)");
+    $stmt->bind_param("iiss", $userId, $userType, $otp, $expires_at);
+ $success = $stmt->execute();
+    $stmt->close();
+
+    return $success ? $otp : false;
 }
 
 function verifyTranscriptId($transcriptId) {
-    // Mock verification - in real system, this would check against database
-    return preg_match('/^JU-TRS-\d{4,6}$/', $transcriptId);
+ global $conn; // Assuming $conn is your database connection
+ $stmt = $conn->prepare("SELECT COUNT(*) FROM transcripts WHERE transcript_id = ?");
+ $stmt->bind_param("s", $transcriptId);
+ $stmt->execute();
+ $stmt->bind_result($count);
+ $stmt->fetch();
+    $stmt->close(); // Close the statement after fetching
+ return $count > 0;
 }
 
-function getTranscriptData($transcriptId) {
-    return [
-        'transcript_id' => $transcriptId,
-        'student_name' => 'John Doe',
-        'reg_number' => 'JU/IT/2021/0123',
-        'program' => 'Bachelor of Science in Information Technology',
-        'graduation_date' => 'July 2024',
-        'classification' => 'Second Class Upper Division',
-        'cgpa' => '3.75',
-        'issued_date' => 'August 15, 2024',
-        'verification_status' => 'AUTHENTIC'
-    ];
-}
 
 function getStudentResults($regNumber) {
-    return [
-        'AY2021' => [
-            '1' => [
-                'semester' => 'Semester 1',
-                'courses' => [
-                    'CSC101' => ['name' => 'Introduction to Computer Science', 'grade' => 'A', 'points' => 4.0],
-                    'CSC102' => ['name' => 'Programming Fundamentals', 'grade' => 'B+', 'points' => 3.5],
-                    'MTH101' => ['name' => 'Calculus I', 'grade' => 'A-', 'points' => 3.7],
-                    'ENG101' => ['name' => 'English Composition', 'grade' => 'B+', 'points' => 3.5],
-                    'PHY101' => ['name' => 'Physics I', 'grade' => 'B', 'points' => 3.0]
-                ],
-                'gpa' => 3.54
-            ],
-            '2' => [
-                'semester' => 'Semester 2',
-                'courses' => [
-                    'CSC103' => ['name' => 'Data Structures', 'grade' => 'A-', 'points' => 3.7],
-                    'CSC104' => ['name' => 'Digital Logic Design', 'grade' => 'B+', 'points' => 3.5],
-                    'MTH102' => ['name' => 'Calculus II', 'grade' => 'B+', 'points' => 3.5],
-                    'STA101' => ['name' => 'Statistics', 'grade' => 'A', 'points' => 4.0],
-                    'PHY102' => ['name' => 'Physics II', 'grade' => 'B', 'points' => 3.0]
-                ],
-                'gpa' => 3.54
-            ]
-        ],
-        'AY2022' => [
-            '1' => [
-                'semester' => 'Semester 1',
-                'courses' => [
-                    'CSC201' => ['name' => 'Object-Oriented Programming', 'grade' => 'A', 'points' => 4.0],
-                    'CSC202' => ['name' => 'Computer Architecture', 'grade' => 'A-', 'points' => 3.7],
-                    'CSC203' => ['name' => 'Discrete Mathematics', 'grade' => 'B+', 'points' => 3.5],
-                    'MTH201' => ['name' => 'Linear Algebra', 'grade' => 'A-', 'points' => 3.7],
-                    'ENG201' => ['name' => 'Technical Writing', 'grade' => 'A', 'points' => 4.0]
-                ],
-                'gpa' => 3.78
-            ],
-            '2' => [
-                'semester' => 'Semester 2',
-                'courses' => [
-                    'CSC204' => ['name' => 'Algorithms and Complexity', 'grade' => 'A', 'points' => 4.0],
-                    'CSC205' => ['name' => 'Operating Systems', 'grade' => 'A-', 'points' => 3.7],
-                    'CSC206' => ['name' => 'Human-Computer Interaction', 'grade' => 'A', 'points' => 4.0],
-                    'MTH202' => ['name' => 'Probability Theory', 'grade' => 'B+', 'points' => 3.5],
-                    'GEN201' => ['name' => 'African History', 'grade' => 'A-', 'points' => 3.7]
-                ],
-                'gpa' => 3.78
-            ]
-        ],
-        'AY2023' => [
-            '1' => [
-                'semester' => 'Semester 1',
-                'courses' => [
-                    'CSC301' => ['name' => 'Database Systems', 'grade' => 'A', 'points' => 4.0],
-                    'CSC302' => ['name' => 'Software Engineering', 'grade' => 'A-', 'points' => 3.7],
-                    'CSC303' => ['name' => 'Computer Networks', 'grade' => 'A', 'points' => 4.0],
-                    'CSC304' => ['name' => 'Artificial Intelligence', 'grade' => 'B+', 'points' => 3.5],
-                    'GEN301' => ['name' => 'Research Methods', 'grade' => 'A', 'points' => 4.0]
-                ],
-                'gpa' => 3.84
-            ],
-            '2' => [
-                'semester' => 'Semester 2',
-                'courses' => [
-                    'CSC305' => ['name' => 'Machine Learning', 'grade' => 'A', 'points' => 4.0],
-                    'CSC306' => ['name' => 'Cybersecurity', 'grade' => 'A-', 'points' => 3.7],
-                    'CSC307' => ['name' => 'Cloud Computing', 'grade' => 'A', 'points' => 4.0],
-                    'CSC308' => ['name' => 'Mobile App Development', 'grade' => 'A', 'points' => 4.0],
-                    'GEN302' => ['name' => 'Business Ethics', 'grade' => 'A-', 'points' => 3.7]
-                ],
-                'gpa' => 3.88
-            ]
-        ],
-        'AY2024' => [
-            '1' => [
-                'semester' => 'Semester 1',
-                'courses' => [
-                    'CSC401' => ['name' => 'Advanced Database Systems', 'grade' => 'A', 'points' => 4.0],
-                    'CSC402' => ['name' => 'Software Architecture', 'grade' => 'A-', 'points' => 3.7],
-                    'CSC403' => ['name' => 'Network Security', 'grade' => 'A', 'points' => 4.0],
-                    'CSC404' => ['name' => 'Web Development Frameworks', 'grade' => 'A', 'points' => 4.0],
-                    'CSC490' => ['name' => 'Capstone Project I', 'grade' => 'A', 'points' => 4.0]
-                ],
-                'gpa' => 3.94
-            ],
-            '2' => [
-                'semester' => 'Semester 2',
-                'courses' => [
-                    'CSC405' => ['name' => 'Distributed Systems', 'grade' => 'A', 'points' => 4.0],
-                    'CSC406' => ['name' => 'Data Mining & Analytics', 'grade' => 'A-', 'points' => 3.7],
-                    'CSC407' => ['name' => 'Enterprise Systems', 'grade' => 'A', 'points' => 4.0],
-                    'CSC408' => ['name' => 'IT Project Management', 'grade' => 'A', 'points' => 4.0],
-                    'CSC491' => ['name' => 'Capstone Project II', 'grade' => 'A', 'points' => 4.0]
-                ],
-                'gpa' => 3.94
-            ]
-        ]
-    ];
+    global $conn; // Assuming $conn is your database connection
+
+    $studentResults = [];
+
+    // Get student ID first
+ $stmt = $conn->prepare("SELECT student_id FROM students WHERE reg_number = ?");
+    $stmt->bind_param("s", $regNumber);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $student = $result->fetch_assoc();
+    $stmt->close();
+
+    if (!$student) {
+        return []; // Student not found
+    }
+
+    $studentId = $student['student_id'];
+
+    // Query to get all enrollments with course and grade information for the student
+    $sql = "SELECT ay.year_name, sem.term_number, c.course_code, c.course_name, c.credits, gs.grade_code, gs.grade_point
+            FROM enrollments e
+            JOIN course_offerings co ON e.offering_id = co.offering_id
+            JOIN academic_years ay ON co.year_id = ay.year_id
+            JOIN semesters sem ON co.semester_id = sem.semester_id AND co.year_id = sem.year_id
+            JOIN courses c ON co.course_code = c.course_code
+            LEFT JOIN grade_scale gs ON e.grade_code = gs.grade_code
+            WHERE e.student_id = ? AND e.status = 'Completed'
+            ORDER BY ay.year_name ASC, sem.term_number ASC";
+
+ $stmt = $conn->prepare($sql);
+ $stmt->bind_param("i", $studentId);
+ $stmt->execute();
+    $result = $stmt->get_result();
+
+    $organizedResults = [];
+    while ($row = $result->fetch_assoc()) {
+        $academicYear = $row['year_name'];
+        $semesterNumber = $row['term_number'];
+        $courseCode = $row['course_code'];
+
+        if (!isset($organizedResults[$academicYear])) {
+            $organizedResults[$academicYear] = [];
+        }
+        if (!isset($organizedResults[$academicYear][$semesterNumber])) {
+            $organizedResults[$academicYear][$semesterNumber] = [
+                'semester' => 'Semester ' . $semesterNumber,
+                'courses' => [],
+                'total_points' => 0,
+                'total_credits' => 0,
+                'gpa' => 0
+            ];
+        }
+
+        $gradePoint = $row['grade_point'] ?? 0; // Use 0 if no grade is assigned yet
+        $credits = $row['credits'];
+        $organizedResults[$academicYear][$semesterNumber]['courses'][$courseCode] = [
+            'name' => $row['course_name'],
+            'grade' => $row['grade_code'] ?? 'N/A',
+            'points' => $gradePoint
+        ];
+        $organizedResults[$academicYear][$semesterNumber]['total_points'] += ($gradePoint * $credits);
+        $organizedResults[$academicYear][$semesterNumber]['total_credits'] += $credits;
+    }
+
+ // Calculate GPA for each semester
+    foreach ($organizedResults as $year => &$semesters) {
+        foreach ($semesters as $semester => &$data) {
+            $data['gpa'] = ($data['total_credits'] > 0) ? round($data['total_points'] / $data['total_credits'], 2) : 0;
+            unset($data['total_points']); // Remove intermediate calculation fields
+            unset($data['total_credits']);
+        }
+    }
+
+    return $organizedResults;
 }
 
-function getDetailedResults($regNumber, $year, $semester) {
-    $courses = [
-        'CSC301' => [
-            'name' => 'Database Systems',
-            'credit_hours' => 3,
-            'assessments' => [
-                'Test 1' => ['score' => 85, 'weight' => 15, 'contribution' => 12.75],
-                'Test 2' => ['score' => 78, 'weight' => 15, 'contribution' => 11.7],
-                'Assignment' => ['score' => 92, 'weight' => 20, 'contribution' => 18.4],
-                'Final Exam' => ['score' => 82, 'weight' => 50, 'contribution' => 41.0]
-            ],
-            'total' => 83.85,
-            'grade' => 'A',
-            'points' => 4.0
-        ]
-    ];
-    
-    return $courses;
+function getDetailedResults($regNumber, $academicYearName, $semesterNumber, $courseCode) {
+ global $conn; // Assuming $conn is your database connection
+
+    $detailedResults = [];
+
+    // Get student ID first
+ $stmt = $conn->prepare("SELECT student_id FROM students WHERE reg_number = ?");
+ $stmt->bind_param("s", $regNumber);
+ $stmt->execute();
+    $result = $stmt->get_result();
+    $student = $result->fetch_assoc();
+    $stmt->close();
+
+    if (!$student) {
+ return null; // Student not found
+    }
+
+    $studentId = $student['student_id'];
+
+    // Query to get detailed assessment scores for a specific course, year, and semester
+    $sql = "SELECT a.title AS assignment_title, s.score, a.max_score
+            FROM submissions s
+            JOIN assignments a ON s.assignment_id = a.assignment_id
+            JOIN course_offerings co ON a.offering_id = co.offering_id
+            JOIN academic_years ay ON co.year_id = ay.year_id
+            JOIN semesters sem ON co.semester_id = sem.semester_id AND co.year_id = sem.year_id
+            JOIN courses c ON co.course_code = c.course_code
+            WHERE s.student_id = ? AND ay.year_name = ? AND sem.term_number = ? AND c.course_code = ?";
+
+ $stmt = $conn->prepare($sql);
+ $stmt->bind_param("isis", $studentId, $academicYearName, $semesterNumber, $courseCode);
+ $stmt->execute();
+ $result = $stmt->get_result();
+
+    while ($row = $result->fetch_assoc()) {
+        $detailedResults[] = $row;
+    }
+
+ return $detailedResults;
 }
 
 function getAcademicCalendar() {
-    return [
-        [
-            'event' => 'Semester 1 Registration',
-            'date' => 'August 15 - September 1, 2024',
-            'status' => 'completed'
-        ],
-        [
-            'event' => 'Semester 1 Classes Begin',
-            'date' => 'September 2, 2024',
-            'status' => 'completed'
-        ],
-        [
-            'event' => 'Mid-Semester Break',
-            'date' => 'October 15 - 22, 2024',
-            'status' => 'completed'
-        ],
-        [
-            'event' => 'End of Semester Exams',
-            'date' => 'December 2 - 16, 2024',
-            'status' => 'upcoming'
-        ],
-        [
-            'event' => 'Semester 2 Registration',
-            'date' => 'January 6 - 15, 2025',
-            'status' => 'upcoming'
-        ]
-    ];
+ global $conn; // Assuming $conn is your database connection
+
+ $events = [];
+ $sql = "SELECT title, start_time, end_time FROM calendar_events ORDER BY start_time";
+ $result = $conn->query($sql);
+
+ if ($result && $result->num_rows > 0) {
+ while ($row = $result->fetch_assoc()) {
+ $start = new DateTime($row['start_time']);
+ $end = $row['end_time'] ? new DateTime($row['end_time']) : null;
+ $now = new DateTime();
+
+                $status = 'upcoming';
+                if ($end && $end < $now) {
+                    $status = 'completed';
+                } elseif ($start <= $now && ($end === null || $end >= $now)) {
+ $status = 'ongoing';
+                }
+
+ $date_string = $start->format('Y-m-d H:i');
+ if ($end) {
+ $date_string .= ' - ' . $end->format('Y-m-d H:i');
+                }
+
+ $events[] = ['event' => $row['title'], 'date' => $date_string, 'status' => $status];
+ }
+ }
+ return $events;
 }
 ?>

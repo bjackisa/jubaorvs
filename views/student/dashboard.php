@@ -1,8 +1,8 @@
 <?php
-$userData = getUserData();
-$results = getStudentResults($userData['reg_number']);
+require_once __DIR__ . '/../../includes/data.php';
+$userData = getStudentData($_SESSION['user_id']); // Assuming student_id is stored in session['user_id']
+$results = getStudentResults($_SESSION['user_id']); // Assuming student_id is stored in session['user_id']
 ?>
-
 <div class="container-fluid">
     <div class="row">
         <!-- Sidebar -->
@@ -57,7 +57,7 @@ $results = getStudentResults($userData['reg_number']);
                 <!-- Header -->
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <div>
-                        <h2>Welcome, <?= htmlspecialchars($userData['name']) ?>!</h2>
+                        <h2>Welcome, <?= htmlspecialchars($userData['name'] ?? 'Student') ?>!</h2>
                         <p class="text-muted mb-0"><?= htmlspecialchars($userData['program']) ?></p>
                     </div>
                     <button class="btn btn-outline-primary d-md-none" onclick="toggleSidebar()">
@@ -69,30 +69,30 @@ $results = getStudentResults($userData['reg_number']);
                 <div class="row mb-4">
                     <div class="col-md-3 mb-3">
                         <div class="card dashboard-card bg-primary text-white">
-                            <div class="card-body text-center">
+                            <div class="card-body text-center py-3">
                                 <h3 class="mb-2"><?= htmlspecialchars($userData['gpa']) ?></h3>
                                 <p class="mb-0">Current GPA</p>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-3 mb-3">
-                        <div class="card dashboard-card bg-success text-white">
-                            <div class="card-body text-center">
-                                <h3 class="mb-2"><?= htmlspecialchars($userData['year']) ?></h3>
+                        <div class="card dashboard-card bg-success text-white py-3">
+                            <div class="card-body text-center py-3">
+                                <h3 class="mb-2"><?= htmlspecialchars($userData['classification']) ?></h3>
                                 <p class="mb-0">Academic Year</p>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-3 mb-3">
-                        <div class="card dashboard-card bg-info text-white">
-                            <div class="card-body text-center">
+                        <div class="card dashboard-card bg-info text-white py-3">
+                            <div class="card-body text-center py-3">
                                 <h3 class="mb-2"><?= htmlspecialchars($userData['semester']) ?></h3>
                                 <p class="mb-0">Current Semester</p>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-3 mb-3">
-                        <div class="card dashboard-card bg-warning text-white">
+                        <div class="card dashboard-card bg-warning text-white py-3">
                             <div class="card-body text-center">
                                 <h3 class="mb-2"><?= htmlspecialchars($userData['status']) ?></h3>
                                 <p class="mb-0">Status</p>
@@ -111,9 +111,11 @@ $results = getStudentResults($userData['reg_number']);
                     </div>
                     <div class="card-body">
                         <?php if (!empty($results)): ?>
+                            <?php ksort($results); // Sort by academic year ?>
                             <?php foreach ($results as $year => $semesters): ?>
+                                <?php ksort($semesters); // Sort by semester number ?>
                                 <?php foreach ($semesters as $semesterNum => $semesterData): ?>
-                                    <div class="mb-3">
+                                    <div class="mb-4">
                                         <div class="d-flex justify-content-between align-items-center mb-2">
                                             <h6 class="mb-0"><?= $year ?> - <?= htmlspecialchars($semesterData['semester']) ?></h6>
                                             <a href="/stu/results/<?= $year ?>/<?= $semesterNum ?>" class="btn btn-sm btn-outline-primary">

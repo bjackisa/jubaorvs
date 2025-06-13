@@ -147,8 +147,11 @@ $klein->get('/logout', function($request, $response) {
 
 // API endpoints for announcements
 $klein->get('/api/announcements', function($request, $response) {
-    $response->json(getAnnouncements());
+ global $conn; // Assume $conn is your database connection
+    $announcements = getAnnouncements($conn);
+ $response->json($announcements);
 });
+
 
 $klein->post('/api/dispute-result', function($request, $response) {
     checkStudentAuth();
